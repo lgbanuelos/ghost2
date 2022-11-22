@@ -18,8 +18,6 @@ defmodule GhostWeb.PageLive do
     ]
   end
 
-  # <path d="M {to_string(@gx * 24 + @xbase - 6)} #{to_string(@gy * 24 + @ybase + 10)} A 6 14 0 0 1 #{to_string(@gx * 24 + @xbase + 6)} #{to_string(@gy * 24 + @ybase + 10)}" style="fill:red" />
-
   def render(assigns) do
     d = "M #{assigns[:gx] * 24 + assigns[:xbase] - 6} #{assigns[:gy] * 24 + assigns[:ybase] + 10} A 6 14 0 0 1 #{assigns[:gx] * 24 + assigns[:xbase] + 6} #{assigns[:gy] * 24 + assigns[:ybase] + 10}"
     ~H"""
@@ -58,13 +56,13 @@ defmodule GhostWeb.PageLive do
   end
 
   def handle_info(:tick, socket) do
-    # %{gx: gx, gy: gy} = GenServer.call(socket.assigns[:ghost], :tick)
-    # Process.send_after(self(), :tick, 1000)
-    {:noreply, socket}
+    %{gx: gx, gy: gy} = GenServer.call(socket.assigns[:ghost], :tick)
+    Process.send_after(self(), :tick, 1000)
+    {:noreply, assign(socket, :gy, gy - 1) |> assign(:gx, gx - 1)}
   end
 
   def mount(_params, _session, socket) do
-    # Process.send_after(self(), :tick, 1000)
+    Process.send_after(self(), :tick, 1000)
     gx = 8
     gy = 7
     {
@@ -74,8 +72,8 @@ defmodule GhostWeb.PageLive do
         xbase: 30, ybase: 66,
         x: 7, y: 10,
         gx: gx - 1, gy: gy - 1,
-        pellets: initPellets(maze())
-        # ghost: GenServer.start_link(GhostWeb.Ghost, []) |> elem(1)
+        pellets: initPellets(maze()),
+        ghost: GenServer.start_link(GhostWeb.Ghost, []) |> elem(1)
       )}
   end
 end
