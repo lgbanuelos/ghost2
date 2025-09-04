@@ -47,6 +47,20 @@ defmodule GhostWeb.PageLive do
     end)
   end
 
+  def initWalls(m) do
+    m
+    |> Enum.with_index()
+    |> Enum.flat_map(fn {row, ridx} ->
+      row
+      |> Enum.with_index()
+      |> Enum.map(fn {c, cidx} ->
+        if c != "*" and c != "x", do: [ridx, cidx]
+      end)
+      |> Enum.filter(fn pair -> pair != []  and pair != nil end)
+    end)
+  end
+
+
   def handle_event("keydown", %{"key" => _key}, socket) do
     {:noreply, socket}
   end
@@ -73,7 +87,7 @@ defmodule GhostWeb.PageLive do
         x: 7, y: 10,
         gx: gx - 1, gy: gy - 1,
         pellets: initPellets(maze()),
-        ghost: GenServer.start_link(GhostWeb.Ghost, []) |> elem(1)
+        ghost: GenServer.start_link(GhostWeb.Ghost, initWalls(maze())) |> elem(1)
       )}
   end
 end
